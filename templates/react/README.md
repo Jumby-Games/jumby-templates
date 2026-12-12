@@ -9,18 +9,26 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite and select **Start**. Edit `src/main.tsx` to
+Open the URL printed by Vite and select **Start**, **End round**, then **Restart**.
+Edit `src/main.tsx` to
 start building your game. Run `npm run typecheck` and `npm run build` to
 check the project and create `dist/index.html`. `npm run preview` serves that build.
 
 ## Jumby integration
 
-The starter calls `Jumby.initialize({ gameId })` and reports `game.ready`
-and `game.start`. Until the official [`@jumby/game-sdk`](https://github.com/Jumby-Games/jumby-sdk)
-is published, npm resolves the import to `sdk-preview/`. This local preview
-does not connect to the Jumby player shell and cannot be used for publishing.
+`src/game.ts` initializes the default `jumby` singleton and reports
+`ready()` → `start()` → `over()` → `restart()`. Restart begins the next
+round; don't call `start()` again. Shell pause and resume disable and
+re-enable the controls without echoing a lifecycle event. The audio callback
+updates the mute state; use it to mute your game's audio.
 
-When the official SDK is available, install its published version in place of
-the file dependency, remove `sdk-preview/`, and update the SDK version in
-`jumby.config.json`. Replace the placeholder game ID in `src/main.tsx` with
-your Jumby game ID and adapt the lifecycle calls to the released SDK API.
+The example saves the completed-round count with schema version 1, tracks
+`round_complete`, and shows a share link when one is available.
+
+Set `VITE_JUMBY_GAME_ID` in your environment before building for Jumby.
+The default shell origin is `https://jumby.gg`; set `VITE_JUMBY_SHELL_ORIGIN`
+only if using a different trusted shell, as an exact origin without a trailing slash.
+
+The official v1 SDK and protocol builds are included in `vendor/` so this
+directory works independently before npm publication. Once published, you can
+replace the local package dependencies with the npm release and remove `vendor/`.

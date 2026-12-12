@@ -6,7 +6,7 @@
   "entry": "dist/index.html",
   "sdk": {
     "package": "@jumby/game-sdk",
-    "version": "0.0.0-preview"
+    "version": "1.0.0"
   },
   "build": {
     "command": "npm run build",
