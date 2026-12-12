@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Jumby React Starter",
+  "slug": "jumby-react-starter",
+  "engine": "react",
+  "entry": "dist/index.html",
+  "sdk": {
+    "package": "@jumby/game-sdk",
+    "version": "0.0.0-preview"
+  },
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  }
+}
