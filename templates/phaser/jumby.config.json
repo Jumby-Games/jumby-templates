@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Jumby Phaser Starter",
+  "slug": "jumby-phaser-starter",
+  "engine": "phaser",
+  "entry": "dist/index.html",
+  "sdk": {
+    "package": "@jumby/game-sdk",
+    "version": "0.0.0-preview"
+  },
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  }
+}
