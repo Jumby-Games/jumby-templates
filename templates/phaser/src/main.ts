@@ -1,30 +1,61 @@
-import { Jumby } from "@jumby/game-sdk";
+import jumby from "@jumby/game-sdk";
 import Phaser from "phaser";
+import { mountControls } from "./controls";
+import { createGame, statusText } from "./game";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
 async function main() {
-  const jumby = new Jumby();
-  await jumby.initialize({ gameId: "replace-with-your-game-id" });
+  const game = await createGame();
+
+  const stage = document.createElement("div");
+  app.append(stage);
+  const controls = mountControls(app, game);
+
+  if (jumby.ads.isAvailable("commercial")) {
+    const ad = document.createElement("button");
+    ad.type = "button";
+    ad.textContent = "Show optional ad break";
+    ad.hidden = true;
+    controls.append(" ", ad);
+
+    let adPlaying = false;
+    let paused = false;
+    game.subscribe((state) => {
+      paused = state.paused;
+      ad.hidden = state.phase !== "over";
+      ad.disabled = paused || adPlaying;
+    });
+    ad.addEventListener("click", async () => {
+      adPlaying = ad.disabled = true;
+      try {
+        await jumby.ads.showCommercial();
+      } catch (error) {
+        console.warn(error);
+      } finally {
+        adPlaying = false;
+        ad.disabled = paused;
+      }
+    });
+  }
 
   class StarterScene extends Phaser.Scene {
     create() {
       this.add.text(24, 24, "Jumby Phaser Starter", { fontSize: "24px" });
+      const status = this.add.text(24, 72, "", { color: "#a5d8ff" });
 
-      const start = this.add.text(24, 72, "Start", { color: "#a5d8ff" });
-      start.setInteractive({ useHandCursor: true });
-      start.once("pointerup", () => {
-        jumby.reportLifecycle("game.start");
-        start.setText("Started").disableInteractive();
+      const unsubscribe = game.subscribe((state) => {
+        status.setText(statusText(state));
+        this.sound.mute = state.muted;
       });
-
-      jumby.reportLifecycle("game.ready");
+      this.events.once("shutdown", unsubscribe);
+      game.ready();
     }
   }
 
   new Phaser.Game({
     type: Phaser.AUTO,
-    parent: app,
+    parent: stage,
     width: 480,
     height: 270,
     backgroundColor: "#172033",

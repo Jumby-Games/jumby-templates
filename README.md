@@ -11,7 +11,7 @@ Starter projects for building browser games for Jumby.
 
 Use `jumby init --template <name>` with the Jumby CLI, or browse and copy any
 directory under `templates/`. The CLI's default is `vanilla`. Each directory
-is a complete project: copy it as-is, including its dotfiles and `sdk-preview/`.
+is a complete project: copy it as-is, including its dotfiles and `vendor/`.
 
 Use Node.js 20.19+ (20.x) or 22.12+. In the copied directory:
 
@@ -22,14 +22,14 @@ npm run typecheck
 npm run build
 ```
 
-The build writes `dist/index.html`. The starter signals `game.ready` when its
-UI loads and `game.start` when you select **Start**.
+The build writes `dist/index.html`. Select **Start**, **End round**, and
+**Restart** to try the SDK lifecycle. Completed rounds are saved across reloads.
 
 ## SDK availability
 
-The official [`@jumby/game-sdk`](https://github.com/Jumby-Games/jumby-sdk)
-isn't published yet. Each project imports it by package name and resolves it to
-its own local `sdk-preview/` dependency so the starter works on its own. The
-preview emits local events only; it does not connect to the Jumby player shell
-and cannot be used to publish a game. Follow the individual template README
-to replace it once the official SDK is available.
+Until the SDK is on npm, each template includes the official SDK and protocol
+v1.0.0 distributions built from
+[`jumby-sdk@bf68719`](https://github.com/Jumby-Games/jumby-sdk/commit/bf687196b3eb7ce9a1d02acc3ad3dcdf09efc85f).
+The JavaScript and declarations are unchanged; the SDK manifest uses a regular
+protocol version range instead of pnpm's workspace range. The SDK runs in
+standalone mode locally and connects to the Jumby shell when embedded.

@@ -1,7 +1,0 @@
-{
-  "name": "@jumby/game-sdk",
-  "version": "0.0.0-preview",
-  "private": true,
-  "type": "module",
-  "exports": "./index.ts"
-}

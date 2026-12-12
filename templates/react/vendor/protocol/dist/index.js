@@ -1,0 +1,215 @@
+// src/index.ts
+var BRIDGE_CHANNEL = "jumby";
+var PROTOCOL_VERSION = 1;
+var SDK_MAJOR_VERSION = 1;
+function isProtocolCompatible(version) {
+  return version === PROTOCOL_VERSION;
+}
+function isSdkCompatible(version) {
+  return isReleaseVersion(version) && version.split(".")[0] === String(SDK_MAJOR_VERSION);
+}
+function isRecord(value) {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+function isNonemptyString(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+function isReleaseVersion(value) {
+  return typeof value === "string" && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value);
+}
+function isBridgeError(value) {
+  return isRecord(value) && isNonemptyString(value.code) && isNonemptyString(value.message);
+}
+function isSessionContext(value) {
+  return isRecord(value) && isNonemptyString(value.gameId) && isNonemptyString(value.sessionId) && (value.locale === void 0 || isNonemptyString(value.locale)) && (value.profile === void 0 || isPlayerProfile(value.profile)) && (value.player === void 0 || isRecord(value.player) && isNonemptyString(value.player.id) && (value.player.displayName === void 0 || isNonemptyString(value.player.displayName)));
+}
+function isHttpUrl(value) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+function isPlayerProfile(value) {
+  return isRecord(value) && isNonemptyString(value.playerId) && typeof value.displayName === "string" && (value.avatarUrl === null || isHttpUrl(value.avatarUrl));
+}
+function isGameLifecycleEvent(value) {
+  if (!isRecord(value)) return false;
+  switch (value.type) {
+    case "game.ready":
+    case "game.start":
+    case "game.pause":
+    case "game.resume":
+    case "game.over":
+    case "game.restart":
+      return true;
+    case "game.error":
+      return isBridgeError(value.error);
+    default:
+      return false;
+  }
+}
+function isShellControlEvent(value) {
+  return isRecord(value) && (value.type === "game.pause" || value.type === "game.resume" || value.type === "game.error" && isBridgeError(value.error) || value.type === "game.audioMute" && typeof value.muted === "boolean");
+}
+function isDenseArray(value, isItem) {
+  if (!Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length === value.length && keys.every((key, index) => key === String(index) && isItem(value[index]));
+}
+function isJsonValue(value) {
+  const ancestors = /* @__PURE__ */ new Set();
+  const validated = /* @__PURE__ */ new WeakMap();
+  function visit(item, depth) {
+    if (item === null || typeof item === "boolean" || typeof item === "string") return true;
+    if (typeof item === "number") return Number.isFinite(item);
+    if (depth >= 64 || !(isRecord(item) || Array.isArray(item)) || ancestors.has(item)) return false;
+    if ((validated.get(item) ?? -1) >= depth) return true;
+    ancestors.add(item);
+    const valid = Array.isArray(item) ? isDenseArray(item, (entry) => visit(entry, depth + 1)) : Object.values(item).every((entry) => visit(entry, depth + 1));
+    ancestors.delete(item);
+    if (valid) validated.set(item, depth);
+    return valid;
+  }
+  return visit(value, 0);
+}
+var methods = {
+  "analytics.track": true,
+  "ads.showRewarded": true,
+  "ads.showCommercial": true,
+  "save.get": true,
+  "save.set": true,
+  "save.delete": true,
+  "save.getAll": true,
+  "player.login": true,
+  "player.getProfile": true,
+  "share.createUrl": true,
+  "share.getParam": true,
+  "leaderboards.submitScore": true,
+  "leaderboards.getTopScores": true,
+  "leaderboards.getPlayerRank": true
+};
+function isBridgeMethod(value) {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(methods, value);
+}
+function isSchemaVersion(value) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
+}
+function isSaveEntries(value) {
+  return isRecord(value) && Object.entries(value).every(([key, entry]) => isNonemptyString(key) && isRecord(entry) && isSchemaVersion(entry.schemaVersion) && isJsonValue(entry.value));
+}
+function isFiniteNumber(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+function isLeaderboardEntry(value) {
+  return isRecord(value) && isSchemaVersion(value.rank) && isFiniteNumber(value.score) && isPlayerProfile(value.player);
+}
+function isLeaderboardQuery(value) {
+  return isRecord(value) && isNonemptyString(value.leaderboardId) && (value.periodKey === void 0 || isNonemptyString(value.periodKey));
+}
+function isRequestParams(method, value) {
+  switch (method) {
+    case "analytics.track":
+      return isRecord(value) && isNonemptyString(value.name) && (value.properties === void 0 || isRecord(value.properties) && isJsonValue(value.properties));
+    case "ads.showRewarded":
+      return value === null || isRecord(value) && (value.placement === void 0 || isNonemptyString(value.placement));
+    case "ads.showCommercial":
+    case "save.getAll":
+    case "player.login":
+    case "player.getProfile":
+      return value === null;
+    case "save.get":
+    case "save.delete":
+      return isRecord(value) && isNonemptyString(value.key);
+    case "save.set":
+      return isRecord(value) && isNonemptyString(value.key) && isJsonValue(value.value) && (value.schemaVersion === void 0 || isSchemaVersion(value.schemaVersion));
+    case "share.createUrl":
+      return isRecord(value) && isRecord(value.params) && Object.values(value.params).every((entry) => typeof entry === "string");
+    case "share.getParam":
+      return isRecord(value) && isNonemptyString(value.name);
+    case "leaderboards.submitScore":
+      return isLeaderboardQuery(value) && isFiniteNumber(value.score);
+    case "leaderboards.getTopScores":
+      return isLeaderboardQuery(value) && (value.limit === void 0 || isSchemaVersion(value.limit));
+    case "leaderboards.getPlayerRank":
+      return isLeaderboardQuery(value);
+  }
+}
+function isResponseResult(method, value) {
+  switch (method) {
+    case "analytics.track":
+    case "save.set":
+    case "save.delete":
+    case "leaderboards.submitScore":
+      return value === null;
+    case "ads.showRewarded":
+    case "ads.showCommercial":
+      return isRecord(value) && typeof value.completed === "boolean";
+    case "save.get":
+      return isRecord(value) && (value.found === false || value.found === true && isJsonValue(value.value) && (value.schemaVersion === void 0 || isSchemaVersion(value.schemaVersion)));
+    case "save.getAll":
+      return isSaveEntries(value);
+    case "player.login":
+      return isRecord(value) && typeof value.signedIn === "boolean";
+    case "player.getProfile":
+      return value === null || isPlayerProfile(value);
+    case "share.createUrl":
+      return isRecord(value) && isHttpUrl(value.url);
+    case "share.getParam":
+      return isRecord(value) && (value.value === null || typeof value.value === "string");
+    case "leaderboards.getTopScores":
+      return isDenseArray(value, isLeaderboardEntry);
+    case "leaderboards.getPlayerRank":
+      return value === null || isLeaderboardEntry(value);
+  }
+}
+function isEnvelope(value) {
+  return isRecord(value) && value.channel === BRIDGE_CHANNEL && isProtocolCompatible(value.protocolVersion);
+}
+function isGameToShellMessage(value) {
+  if (!isEnvelope(value)) return false;
+  switch (value.type) {
+    case "sdk.initialize":
+      return isNonemptyString(value.requestId) && isNonemptyString(value.gameId) && isReleaseVersion(value.sdkVersion);
+    case "sdk.lifecycle":
+      return isNonemptyString(value.sessionId) && isGameLifecycleEvent(value.event);
+    case "sdk.request":
+      return isNonemptyString(value.requestId) && isNonemptyString(value.sessionId) && isBridgeMethod(value.method) && isRequestParams(value.method, value.params);
+    default:
+      return false;
+  }
+}
+function isShellToGameMessage(value) {
+  if (!isEnvelope(value)) return false;
+  switch (value.type) {
+    case "shell.initialize.result":
+      return isNonemptyString(value.requestId) && (value.ok === true && isSessionContext(value.session) && isDenseArray(value.capabilities, isNonemptyString) || value.ok === false && isBridgeError(value.error));
+    case "shell.lifecycle":
+      return isNonemptyString(value.sessionId) && isShellControlEvent(value.event);
+    case "shell.request.progress":
+      return isNonemptyString(value.sessionId) && isNonemptyString(value.requestId) && value.stage === "started" && (value.method === "ads.showCommercial" || value.method === "ads.showRewarded");
+    case "shell.response":
+      return isNonemptyString(value.requestId) && isNonemptyString(value.sessionId) && isBridgeMethod(value.method) && (value.ok === true && isResponseResult(value.method, value.result) || value.ok === false && isBridgeError(value.error));
+    default:
+      return false;
+  }
+}
+export {
+  BRIDGE_CHANNEL,
+  PROTOCOL_VERSION,
+  SDK_MAJOR_VERSION,
+  isBridgeError,
+  isGameLifecycleEvent,
+  isGameToShellMessage,
+  isHttpUrl,
+  isJsonValue,
+  isProtocolCompatible,
+  isSaveEntries,
+  isSchemaVersion,
+  isSdkCompatible,
+  isShellToGameMessage
+};

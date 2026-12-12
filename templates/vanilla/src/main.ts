@@ -1,25 +1,15 @@
-import { Jumby } from "@jumby/game-sdk";
+import { mountControls } from "./controls";
+import { createGame } from "./game";
 
-const jumby = new Jumby();
 const app = document.querySelector<HTMLElement>("#app")!;
 
 async function main() {
-  await jumby.initialize({ gameId: "replace-with-your-game-id" });
-
+  const game = await createGame();
   const heading = document.createElement("h1");
   heading.textContent = "Jumby Vanilla Starter";
-
-  const start = document.createElement("button");
-  start.type = "button";
-  start.textContent = "Start";
-  start.addEventListener("click", () => {
-    jumby.reportLifecycle("game.start");
-    start.textContent = "Started";
-    start.disabled = true;
-  }, { once: true });
-
-  app.replaceChildren(heading, start);
-  jumby.reportLifecycle("game.ready");
+  app.append(heading);
+  mountControls(app, game);
+  game.ready();
 }
 
 main().catch((error: unknown) => {

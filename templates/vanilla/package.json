@@ -13,7 +13,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@jumby/game-sdk": "file:./sdk-preview"
+    "@jumby/game-sdk": "file:./vendor/game-sdk",
+    "@jumby/protocol": "file:./vendor/protocol"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

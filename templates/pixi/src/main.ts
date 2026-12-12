@@ -1,34 +1,29 @@
-import { Jumby } from "@jumby/game-sdk";
 import { Application, Text } from "pixi.js";
+import { mountControls } from "./controls";
+import { createGame, statusText } from "./game";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
 async function main() {
-  const jumby = new Jumby();
-  await jumby.initialize({ gameId: "replace-with-your-game-id" });
-
-  const game = new Application();
-  await game.init({ width: 480, height: 270, background: "#172033" });
-  app.append(game.canvas);
+  const game = await createGame();
+  const stage = new Application();
+  await stage.init({ width: 480, height: 270, background: "#172033" });
+  app.append(stage.canvas);
+  mountControls(app, game);
 
   const heading = new Text({
     text: "Jumby PixiJS Starter",
     style: { fill: "#ffffff", fontSize: 24 },
   });
   heading.position.set(24, 24);
+  const status = new Text({ style: { fill: "#a5d8ff", fontSize: 16 } });
+  status.position.set(24, 72);
+  stage.stage.addChild(heading, status);
 
-  const start = new Text({ text: "Start", style: { fill: "#a5d8ff", fontSize: 18 } });
-  start.position.set(24, 72);
-  start.eventMode = "static";
-  start.cursor = "pointer";
-  start.once("pointertap", () => {
-    jumby.reportLifecycle("game.start");
-    start.text = "Started";
-    start.eventMode = "none";
+  game.subscribe((state) => {
+    status.text = statusText(state);
   });
-
-  game.stage.addChild(heading, start);
-  jumby.reportLifecycle("game.ready");
+  game.ready();
 }
 
 main().catch((error: unknown) => {
