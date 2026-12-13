@@ -1,7 +1,8 @@
 import jumby from "@jumby/game-sdk";
 import Phaser from "phaser";
 import { mountControls } from "./controls";
-import { createGame, statusText } from "./game";
+import { createGame } from "./game";
+import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
@@ -9,6 +10,8 @@ async function main() {
   const game = await createGame();
 
   const stage = document.createElement("div");
+  app.classList.add("engine-layout");
+  stage.className = "game-stage";
   app.append(stage);
   const controls = mountControls(app, game);
 
@@ -23,7 +26,7 @@ async function main() {
     let paused = false;
     game.subscribe((state) => {
       paused = state.paused;
-      ad.hidden = state.phase !== "over";
+      ad.hidden = state.phase !== "running";
       ad.disabled = paused || adPlaying;
     });
     ad.addEventListener("click", async () => {
@@ -40,12 +43,19 @@ async function main() {
   }
 
   class StarterScene extends Phaser.Scene {
+    preload() {
+      this.load.on(Phaser.Loader.Events.PROGRESS, game.loadingProgress);
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => {
+        this.load.off(Phaser.Loader.Events.PROGRESS, game.loadingProgress);
+      });
+      this.load.image("starter-badge", `${import.meta.env.BASE_URL}starter-badge.svg`);
+    }
+
     create() {
-      this.add.text(24, 24, "Jumby Phaser Starter", { fontSize: "24px" });
-      const status = this.add.text(24, 72, "", { color: "#a5d8ff" });
+      this.add.image(48, 48, "starter-badge");
+      this.add.text(24, 88, "Jumby Phaser Starter", { fontSize: "20px" });
 
       const unsubscribe = game.subscribe((state) => {
-        status.setText(statusText(state));
         this.sound.mute = state.muted;
       });
       this.events.once("shutdown", unsubscribe);
@@ -56,8 +66,7 @@ async function main() {
   new Phaser.Game({
     type: Phaser.AUTO,
     parent: stage,
-    width: 480,
-    height: 270,
+    scale: { mode: Phaser.Scale.RESIZE },
     backgroundColor: "#172033",
     scene: StarterScene,
   });

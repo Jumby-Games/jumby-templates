@@ -29,7 +29,7 @@ The build writes `dist/index.html`. Select **Start**, **End round**, and
 
 Until the SDK is on npm, each template includes the official SDK and protocol
 v1.0.0 distributions built from
-[`jumby-sdk@bf68719`](https://github.com/Jumby-Games/jumby-sdk/commit/bf687196b3eb7ce9a1d02acc3ad3dcdf09efc85f).
+[`jumby-sdk@a1bb924`](https://github.com/Jumby-Games/jumby-sdk/commit/a1bb924ef980ec97a1e3d3b22c1437ad563451a4).
 The JavaScript and declarations are unchanged; the SDK manifest uses a regular
 protocol version range instead of pnpm's workspace range. The SDK runs in
 standalone mode locally and connects to the Jumby shell when embedded.

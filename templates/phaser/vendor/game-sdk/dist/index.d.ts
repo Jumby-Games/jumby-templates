@@ -99,6 +99,9 @@ declare class Jumby {
     on<Type extends JumbyEvent["type"]>(type: Type, listener: (event: Extract<JumbyEvent, {
         type: Type;
     }>) => void): () => void;
+    loadingStart(): void;
+    loadingProgress(progress: number): void;
+    loadingFinished(): void;
     ready(): void;
     start(): void;
     pause(): void;

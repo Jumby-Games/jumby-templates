@@ -42,6 +42,15 @@ export async function createGame() {
     save: { schemaVersion: 1 },
   });
 
+  jumby.loadingStart();
+  jumby.loadingProgress(0);
+  let progress = 0;
+  function loadingProgress(next: number) {
+    if (next <= progress) return;
+    jumby.loadingProgress(next);
+    progress = next;
+  }
+
   const saved = await jumby.save.get("completed-rounds").catch(console.warn);
   if (typeof saved === "number" && Number.isSafeInteger(saved) && saved >= 0) {
     update({ rounds: saved });
@@ -51,12 +60,15 @@ export async function createGame() {
     .then((shareUrl) => update({ shareUrl })).catch(console.warn);
 
   return {
+    loadingProgress,
     subscribe(listener: (state: GameState) => void) {
       listeners.add(listener);
       listener({ ...state });
       return () => { listeners.delete(listener); };
     },
     ready() {
+      loadingProgress(1);
+      jumby.loadingFinished();
       jumby.ready();
       update({ phase: "ready" });
     },
