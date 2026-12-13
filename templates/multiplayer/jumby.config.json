@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "name": "Jumby Multiplayer Starter",
+  "slug": "jumby-multiplayer-starter",
+  "engine": "vanilla",
+  "entry": "dist/index.html",
+  "splash": {
+    "mode": "platform",
+    "backgroundColor": "#172033",
+    "accentColor": "#a5d8ff",
+    "showCover": true
+  },
+  "sdk": {
+    "package": "@jumby/game-sdk",
+    "version": "1.0.0"
+  },
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  }
+}

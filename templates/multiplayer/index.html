@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Jumby Multiplayer Starter</title>
+  </head>
+  <body>
+    <main id="app">
+      <h1>Multiplayer Starter</h1>
+      <p>Build a shared score together. The host publishes the score for everyone.</p>
+      <p id="notice" role="status">Loading…</p>
+
+      <section id="lobby" aria-label="Multiplayer lobby" hidden>
+        <div class="actions">
+          <button id="match" type="button">Quick match</button>
+          <button id="create" type="button">Create public room</button>
+          <button id="browse" type="button">List rooms</button>
+        </div>
+        <form id="join" class="actions">
+          <label for="code">Room code</label>
+          <input id="code" name="code" required pattern="[A-Za-z0-9]{6}" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <button type="submit">Join room</button>
+        </form>
+        <ul id="rooms" aria-label="Open rooms"></ul>
+      </section>
+
+      <section id="match-view" aria-label="Current match" hidden>
+        <dl>
+          <dt>Role</dt><dd id="role"></dd>
+          <dt>Players</dt><dd id="players"></dd>
+          <dt>Shared score</dt><dd id="score" aria-live="polite">0</dd>
+          <dt class="invite">Room code</dt><dd class="invite"><code id="room-code"></code></dd>
+        </dl>
+        <div class="actions">
+          <button id="add" type="button">Add point</button>
+          <button id="leave" type="button">Leave match</button>
+          <a id="invite" target="_blank" rel="noopener noreferrer" hidden>Invite link</a>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
