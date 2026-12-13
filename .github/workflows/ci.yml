@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [vanilla, react, phaser, pixi]
+        template: [vanilla, react, phaser, pixi, multiplayer]
     defaults:
       run:
         working-directory: templates/${{ matrix.template }}

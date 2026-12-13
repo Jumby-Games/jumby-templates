@@ -8,6 +8,7 @@ Starter projects for building browser games for Jumby.
 | [`react`](templates/react) | Vite + TypeScript + React |
 | [`phaser`](templates/phaser) | Vite + TypeScript + Phaser |
 | [`pixi`](templates/pixi) | Vite + TypeScript + PixiJS |
+| [`multiplayer`](templates/multiplayer) | Vite + TypeScript, shared room state and host handoff |
 
 Use `jumby init --template <name>` with the Jumby CLI, or browse and copy any
 directory under `templates/`. The CLI's default is `vanilla`. Each directory
@@ -22,14 +23,17 @@ npm run typecheck
 npm run build
 ```
 
-The build writes `dist/index.html`. Select **Start**, **End round**, and
-**Restart** to try the SDK lifecycle. Completed rounds are saved across reloads.
+The build writes `dist/index.html`. See each template's README for the controls
+and how to try it locally.
 
 ## SDK availability
 
-Until the SDK is on npm, each template includes the official SDK and protocol
+Until the SDK is on npm, the single-player templates include the SDK and protocol
 v1.0.0 distributions built from
 [`jumby-sdk@a1bb924`](https://github.com/Jumby-Games/jumby-sdk/commit/a1bb924ef980ec97a1e3d3b22c1437ad563451a4).
 The JavaScript and declarations are unchanged; the SDK manifest uses a regular
 protocol version range instead of pnpm's workspace range. The SDK runs in
 standalone mode locally and connects to the Jumby shell when embedded.
+
+The multiplayer starter pins the newer distributions from
+[SDK PR #4](https://github.com/Jumby-Games/jumby-sdk/pull/4).
