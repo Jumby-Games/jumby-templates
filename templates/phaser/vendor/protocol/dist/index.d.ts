@@ -38,12 +38,15 @@ interface LeaderboardQuery {
     leaderboardId: string;
     periodKey?: string;
 }
-type GameSignal = "game.ready" | "game.start" | "game.pause" | "game.resume" | "game.over" | "game.restart";
+type GameSignal = "game.loadingStart" | "game.loadingFinished" | "game.ready" | "game.start" | "game.pause" | "game.resume" | "game.over" | "game.restart";
 type GameLifecycleEvent = {
     [Type in GameSignal]: {
         type: Type;
     };
 }[GameSignal] | {
+    type: "game.loadingProgress";
+    progress: number;
+} | {
     type: "game.error";
     error: BridgeError;
 };

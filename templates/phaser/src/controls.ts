@@ -15,6 +15,7 @@ export function mountControls(parent: HTMLElement, game: Game) {
   share.hidden = true;
 
   const controls = document.createElement("section");
+  controls.className = "game-ui";
   controls.append(status, action, " ", share);
   parent.append(controls);
 

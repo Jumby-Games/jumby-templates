@@ -59,13 +59,40 @@ var transitions = {
   "game.over": { running: "over", paused: "over" },
   "game.restart": { over: "running" }
 };
-var _state, _last;
+var _state, _loadState, _last;
 var Lifecycle = class {
   constructor() {
     __privateAdd(this, _state, "loading");
+    __privateAdd(this, _loadState, "idle");
     __privateAdd(this, _last);
   }
   advance(event, send) {
+    if (event.type === "game.loadingStart") {
+      if (__privateGet(this, _loadState) !== "idle") {
+        throw new JumbyError("INVALID_LIFECYCLE", "Cannot report game.loadingStart while already loading.");
+      }
+      send();
+      __privateSet(this, _loadState, "loading");
+      __privateSet(this, _last, event.type);
+      return;
+    }
+    if (event.type === "game.loadingProgress") {
+      if (__privateGet(this, _loadState) !== "loading") {
+        throw new JumbyError("INVALID_LIFECYCLE", "Cannot report game.loadingProgress when not loading.");
+      }
+      send();
+      __privateSet(this, _last, event.type);
+      return;
+    }
+    if (event.type === "game.loadingFinished") {
+      if (__privateGet(this, _loadState) !== "loading") {
+        throw new JumbyError("INVALID_LIFECYCLE", "Cannot report game.loadingFinished when not loading.");
+      }
+      send();
+      __privateSet(this, _loadState, "idle");
+      __privateSet(this, _last, event.type);
+      return;
+    }
     const next = event.type === "game.error" ? __privateGet(this, _state) : transitions[event.type][__privateGet(this, _state)];
     if (!next || __privateGet(this, _last) === event.type) {
       throw new JumbyError("INVALID_LIFECYCLE", `Cannot report ${event.type} in the ${__privateGet(this, _state)} state.`);
@@ -76,6 +103,7 @@ var Lifecycle = class {
   }
 };
 _state = new WeakMap();
+_loadState = new WeakMap();
 _last = new WeakMap();
 var scrollKeys = /* @__PURE__ */ new Set([" ", "Spacebar", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 function lockFrameScroll(frame) {
@@ -582,6 +610,15 @@ var Jumby = class {
     const handle = (event) => listener(event.detail);
     __privateGet(this, _events).addEventListener(type, handle);
     return () => __privateGet(this, _events).removeEventListener(type, handle);
+  }
+  loadingStart() {
+    this.report({ type: "game.loadingStart" });
+  }
+  loadingProgress(progress) {
+    this.report({ type: "game.loadingProgress", progress });
+  }
+  loadingFinished() {
+    this.report({ type: "game.loadingFinished" });
   }
   ready() {
     this.report({ type: "game.ready" });

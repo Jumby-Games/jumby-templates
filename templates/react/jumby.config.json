@@ -4,6 +4,12 @@
   "slug": "jumby-react-starter",
   "engine": "react",
   "entry": "dist/index.html",
+  "splash": {
+    "mode": "platform",
+    "backgroundColor": "#172033",
+    "accentColor": "#a5d8ff",
+    "showCover": true
+  },
   "sdk": {
     "package": "@jumby/game-sdk",
     "version": "1.0.0"

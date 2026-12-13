@@ -1,28 +1,33 @@
-import { Application, Text } from "pixi.js";
+import { Application, Assets, Sprite, Text } from "pixi.js";
 import { mountControls } from "./controls";
-import { createGame, statusText } from "./game";
+import { createGame } from "./game";
+import "./style.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
 async function main() {
   const game = await createGame();
-  const stage = new Application();
-  await stage.init({ width: 480, height: 270, background: "#172033" });
-  app.append(stage.canvas);
+  const container = document.createElement("div");
+  app.classList.add("engine-layout");
+  container.className = "game-stage";
+  app.append(container);
   mountControls(app, game);
+
+  const stage = new Application();
+  await stage.init({ resizeTo: container, background: "#172033" });
+  container.append(stage.canvas);
+  new ResizeObserver(() => stage.resize()).observe(container);
+
+  const texture = await Assets.load(`${import.meta.env.BASE_URL}starter-badge.svg`, game.loadingProgress);
+  const badge = new Sprite(texture);
+  badge.position.set(24, 24);
 
   const heading = new Text({
     text: "Jumby PixiJS Starter",
-    style: { fill: "#ffffff", fontSize: 24 },
+    style: { fill: "#ffffff", fontSize: 20 },
   });
-  heading.position.set(24, 24);
-  const status = new Text({ style: { fill: "#a5d8ff", fontSize: 16 } });
-  status.position.set(24, 72);
-  stage.stage.addChild(heading, status);
-
-  game.subscribe((state) => {
-    status.text = statusText(state);
-  });
+  heading.position.set(24, 88);
+  stage.stage.addChild(badge, heading);
   game.ready();
 }
 

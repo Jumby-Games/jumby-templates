@@ -37,9 +37,14 @@ function isHttpUrl(value) {
 function isPlayerProfile(value) {
   return isRecord(value) && isNonemptyString(value.playerId) && typeof value.displayName === "string" && (value.avatarUrl === null || isHttpUrl(value.avatarUrl));
 }
+function isUnitInterval(value) {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+}
 function isGameLifecycleEvent(value) {
   if (!isRecord(value)) return false;
   switch (value.type) {
+    case "game.loadingStart":
+    case "game.loadingFinished":
     case "game.ready":
     case "game.start":
     case "game.pause":
@@ -47,6 +52,8 @@ function isGameLifecycleEvent(value) {
     case "game.over":
     case "game.restart":
       return true;
+    case "game.loadingProgress":
+      return isUnitInterval(value.progress);
     case "game.error":
       return isBridgeError(value.error);
     default:
