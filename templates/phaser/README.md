@@ -29,14 +29,21 @@ The example saves the completed-round count with schema version 1, tracks
 Phaser applies mute to its sound manager and offers an optional commercial
 break while playing when the shell grants that capability.
 
-
 Set `VITE_JUMBY_GAME_ID` in your environment before building for Jumby.
-The default shell origin is `https://jumby.gg`; set `VITE_JUMBY_SHELL_ORIGIN`
-only if using a different trusted shell, as an exact origin without a trailing slash.
+The vendored SDK defaults `shellOrigin` to `https://jumby.gg`; set
+`VITE_JUMBY_SHELL_ORIGIN=https://jumby.games` when building for production Jumby
+(or another exact trusted shell origin without a trailing slash).
 
 The official v1 SDK and protocol builds are included in `vendor/` so this
 directory works independently before npm publication. Once published, you can
 replace the local package dependencies with the npm release and remove `vendor/`.
+
+## Key files
+
+- `src/main.ts` — Phaser 3 scene with loader progress reporting, `this.sound.mute` sync, and optional commercial ad break button.
+- `src/game.ts` — initializes `jumby`, wires shell pause/resume/audio callbacks, and manages round state, save, analytics, and share URL.
+- `src/controls.ts` — DOM overlay controls alongside the Phaser stage.
+- `jumby.config.json` — Jumby manifest and splash configuration.
 
 ## Splash, cover art, and optional features
 
@@ -56,3 +63,5 @@ replace the local package dependencies with the npm release and remove `vendor/`
   then use `jumby.leaderboards.getTopScores(boardId, { limit: 3 })` and render
   the results in your game. Keep play available if the capability or scores
   are unavailable. There is no platform leaderboard sidebar.
+
+See the [repository README](../../README.md) and [docs.jumby.games](https://docs.jumby.games) for publishing and full SDK documentation.
